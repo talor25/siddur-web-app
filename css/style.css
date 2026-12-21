@@ -214,6 +214,28 @@ header {
     transform: translateY(1px);
 }
 
+.refresh-btn {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    opacity: 0.85;
+}
+
+.refresh-btn:hover {
+    color: var(--primary-color);
+    opacity: 1;
+}
+
+.refresh-btn.refreshing {
+    animation: refreshSpin 0.8s linear infinite;
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@keyframes refreshSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
 .font-size-controls {
     display: flex;
     gap: 4px;

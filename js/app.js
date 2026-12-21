@@ -244,11 +244,42 @@ function setRepentance(isOn) {
 // --- ניהול הניווט והראוטינג (Router) ---
 
 function initRouter() {
+    // תמיד מציג את התפריט הראשי בטעינה ראשונית, גם אם נשמר האש ישן ב-URL (למשל מקיצור דרך ב-iOS)
+    if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    renderMenu();
+
     // מאזין לשינויים בכתובת ה-URL (האש)
     window.addEventListener('hashchange', handleRoute);
-    
-    // ניווט בטעינה ראשונית של הדף
-    handleRoute();
+}
+
+// רענון מלא (Hard Refresh) - מנקה מטמון ו-Service Workers וטוען מחדש את עמוד הבית
+async function hardRefreshApp() {
+    const refreshBtn = document.getElementById('refresh-app-btn');
+    if (refreshBtn) {
+        refreshBtn.classList.add('refreshing');
+        refreshBtn.disabled = true;
+    }
+
+    try {
+        if ('caches' in window) {
+            const cacheNames = await caches.keys();
+            await Promise.all(cacheNames.map(name => caches.delete(name)));
+        }
+
+        if ('serviceWorker' in navigator) {
+            const registrations = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(registrations.map(reg => reg.unregister()));
+        }
+    } catch (error) {
+        console.warn('Error clearing caches/service workers during refresh:', error);
+    }
+
+    const url = new URL(window.location.href);
+    url.hash = '';
+    url.searchParams.set('v', Date.now().toString());
+    window.location.replace(url.toString());
 }
 
 function handleRoute() {
